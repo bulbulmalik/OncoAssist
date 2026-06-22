@@ -1,0 +1,59 @@
+{
+  "medical": {
+    "name": "",
+    "cancerType": "",
+    "stage": "",
+    "diagnosis_date": null,
+    "oncologist": "",
+    "emergency_contact": ""
+  },
+  "treatments": {
+    "current": [],
+    "history": [],
+    "schedule": {}
+  },
+  "medications": [],
+  "medication_adherence": {},
+  "diet_plan": {
+    "week": {},
+    "restrictions": [],
+    "preferences": []
+  },
+  "diet_adherence": [],
+  "health_metrics": {
+    "symptoms": [],
+    "side_effects": [],
+    "mood_log": [],
+    "weight_log": []
+  },
+  "appointments": [],
+  "family_contacts": [],
+  "chat_history": [
+    {
+      "role": "user",
+      "content": "hi",
+      "timestamp": "2026-06-22T05:06:10.079Z",
+      "date": "6/22/2026"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello there Friend! Hope this message finds you well. I've been thinking about you and was wondering how you're doing today? 💙 Let's catch up soon, and don't forget to keep me posted on any updates or concerns regarding your health journey. Take care!",
+      "timestamp": "2026-06-22T05:06:10.084Z",
+      "date": "6/22/2026"
+    },
+    {
+      "role": "user",
+      "content": "hi",
+      "timestamp": "2026-06-22T05:44:41.735Z",
+      "date": "6/22/2026"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello Friend! 💙 It's great to hear from you. How are things going on your end today? I've been thinking about our conversations and wanted to check-in. Is there anything new or any concerns that you'd like to discuss regarding your health journey recently? Let me know if you need any help managing meds, diet, or appointments. Take care! 😊",
+      "timestamp": "2026-06-22T05:44:41.736Z",
+      "date": "6/22/2026"
+    }
+  ],
+  "last_checkin": "2026-06-22T05:44:41.737Z",
+  "follow_ups_pending": []
+}

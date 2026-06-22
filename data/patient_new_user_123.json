@@ -1,0 +1,47 @@
+{
+  "medical": {
+    "name": "",
+    "cancerType": "",
+    "stage": "",
+    "diagnosis_date": null,
+    "oncologist": "",
+    "emergency_contact": ""
+  },
+  "treatments": {
+    "current": [],
+    "history": [],
+    "schedule": {}
+  },
+  "medications": [],
+  "medication_adherence": {},
+  "diet_plan": {
+    "week": {},
+    "restrictions": [],
+    "preferences": []
+  },
+  "diet_adherence": [],
+  "health_metrics": {
+    "symptoms": [],
+    "side_effects": [],
+    "mood_log": [],
+    "weight_log": []
+  },
+  "appointments": [],
+  "family_contacts": [],
+  "chat_history": [
+    {
+      "role": "user",
+      "content": "hello",
+      "timestamp": "2026-06-22T05:46:52.113Z",
+      "date": "6/22/2026"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello there! It's great to see you again. I hope you're feeling a bit better today 😊 How has your week been? I've missed catching up with you. Let me know if there's anything on your mind or if you need help managing anything, like medications or appointments. Take care and stay strong! 💪❤️",
+      "timestamp": "2026-06-22T05:46:52.115Z",
+      "date": "6/22/2026"
+    }
+  ],
+  "last_checkin": "2026-06-22T05:46:52.115Z",
+  "follow_ups_pending": []
+}

@@ -1,0 +1,47 @@
+{
+  "medical": {
+    "name": "",
+    "cancerType": "",
+    "stage": "",
+    "diagnosis_date": null,
+    "oncologist": "",
+    "emergency_contact": ""
+  },
+  "treatments": {
+    "current": [],
+    "history": [],
+    "schedule": {}
+  },
+  "medications": [],
+  "medication_adherence": {},
+  "diet_plan": {
+    "week": {},
+    "restrictions": [],
+    "preferences": []
+  },
+  "diet_adherence": [],
+  "health_metrics": {
+    "symptoms": [],
+    "side_effects": [],
+    "mood_log": [],
+    "weight_log": []
+  },
+  "appointments": [],
+  "family_contacts": [],
+  "chat_history": [
+    {
+      "role": "user",
+      "content": "hi",
+      "timestamp": "2026-06-22T06:13:52.458Z",
+      "date": "6/22/2026"
+    },
+    {
+      "role": "assistant",
+      "content": "Hey Friend! 🌟 How've you been? I hope this day is treating you well. Let me know if there are any updates or concerns regarding your treatment or general health. We're here to support you through it all! 💪❤️",
+      "timestamp": "2026-06-22T06:13:52.460Z",
+      "date": "6/22/2026"
+    }
+  ],
+  "last_checkin": "2026-06-22T06:13:52.461Z",
+  "follow_ups_pending": []
+}

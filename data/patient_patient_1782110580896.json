@@ -1,0 +1,34 @@
+{
+  "medical": {
+    "name": "",
+    "cancerType": "",
+    "stage": "",
+    "diagnosis_date": null,
+    "oncologist": "",
+    "emergency_contact": ""
+  },
+  "treatments": {
+    "current": [],
+    "history": [],
+    "schedule": {}
+  },
+  "medications": [],
+  "medication_adherence": {},
+  "diet_plan": {
+    "week": {},
+    "restrictions": [],
+    "preferences": []
+  },
+  "diet_adherence": [],
+  "health_metrics": {
+    "symptoms": [],
+    "side_effects": [],
+    "mood_log": [],
+    "weight_log": []
+  },
+  "appointments": [],
+  "family_contacts": [],
+  "chat_history": [],
+  "last_checkin": null,
+  "follow_ups_pending": []
+}

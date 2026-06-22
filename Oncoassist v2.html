@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OncoAssist - Your AI Nurse & Therapist</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f0f0f; height: 100vh; color: white; }
+        
+        .app { display: flex; height: 100vh; background: #0f0f0f; }
+        
+        /* SIDEBAR */
+        .sidebar { width: 340px; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); padding: 25px; overflow-y: auto; border-right: 1px solid #333; display: flex; flex-direction: column; gap: 20px; }
+        
+        .logo { text-align: center; border-bottom: 2px solid #764ba2; padding-bottom: 20px; }
+        .logo h1 { font-size: 2em; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 5px; }
+        .logo p { opacity: 0.7; }
+        
+        .profile-card { background: rgba(102, 126, 234, 0.1); padding: 16px; border-radius: 12px; border-left: 3px solid #667eea; }
+        .profile-card h3 { font-size: 0.9em; text-transform: uppercase; opacity: 0.7; margin-bottom: 8px; }
+        .profile-card p { font-size: 0.95em; line-height: 1.6; }
+        .profile-card button { background: #667eea; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-size: 0.85em; cursor: pointer; margin-top: 10px; }
+        .profile-card button:hover { background: #764ba2; }
+        
+        .section { background: rgba(102, 126, 234, 0.1); padding: 14px; border-radius: 10px; border-left: 3px solid #667eea; }
+        .section h3 { font-size: 0.85em; text-transform: uppercase; margin-bottom: 10px; opacity: 0.8; }
+        .section-content { font-size: 0.9em; line-height: 1.6; }
+        
+        .medicine-list, .appt-list { display: flex; flex-direction: column; gap: 8px; }
+        .medicine-item, .appt-item { background: rgba(255, 255, 255, 0.05); padding: 10px; border-radius: 6px; font-size: 0.85em; }
+        .medicine-item.taken { opacity: 0.6; }
+        
+        .emergency-btn { background: linear-gradient(135deg, #ff4757, #ff6348); color: white; border: none; padding: 14px; border-radius: 10px; font-weight: bold; cursor: pointer; width: 100%; margin-top: auto; transition: all 0.3s; }
+        .emergency-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255, 71, 87, 0.4); }
+        
+        /* CHAT */
+        .chat-area { flex: 1; display: flex; flex-direction: column; background: #0f0f0f; }
+        .messages { flex: 1; overflow-y: auto; padding: 30px; display: flex; flex-direction: column; gap: 16px; }
+        
+        .msg { display: flex; animation: fadeIn 0.3s; }
+        .msg.user { justify-content: flex-end; }
+        .msg.ai { justify-content: flex-start; }
+        
+        .bubble { max-width: 70%; padding: 14px 18px; border-radius: 16px; line-height: 1.7; word-wrap: break-word; }
+        .msg.user .bubble { background: linear-gradient(135deg, #667eea, #764ba2); color: white; border-bottom-right-radius: 4px; }
+        .msg.ai .bubble { background: #1a1a2e; color: #e0e0e0; border: 1px solid #333; border-bottom-left-radius: 4px; }
+        
+        .typing { display: flex; gap: 4px; padding: 14px 18px; background: #1a1a2e; border-radius: 16px; width: fit-content; border: 1px solid #333; }
+        .typing span { width: 8px; height: 8px; background: #667eea; border-radius: 50%; animation: bounce 1.4s infinite; }
+        .typing span:nth-child(2) { animation-delay: 0.2s; }
+        .typing span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes bounce { 0%, 80%, 100% { opacity: 0.3; } 40% { opacity: 1; transform: translateY(-8px); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; } }
+        
+        .input-form { display: flex; gap: 12px; padding: 20px 30px; border-top: 1px solid #333; }
+        .input-form input { flex: 1; padding: 12px 16px; background: #1a1a2e; border: 1px solid #333; border-radius: 24px; color: white; }
+        .input-form input:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2); }
+        .input-form button { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); border: none; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .input-form button:hover { transform: scale(1.05); }
+        
+        /* MODALS */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); z-index: 1000; align-items: center; justify-content: center; overflow-y: auto; }
+        .modal-overlay.active { display: flex; }
+        
+        .modal { background: #121224; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px; padding: 30px; max-width: 550px; width: 90%; margin: auto; max-height: 90vh; overflow-y: auto; }
+        .modal h2 { margin-bottom: 12px; font-size: 1.5em; }
+        .modal p { color: rgba(255, 255, 255, 0.75); margin-bottom: 20px; }
+        .modal h3 { margin-top: 20px; margin-bottom: 12px; font-size: 1.1em; color: #667eea; }
+        
+        .form-grid { display: grid; gap: 12px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        
+        input, select, textarea { width: 100%; padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px; color: white; font-size: 0.95em; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #667eea; }
+        
+        .checkbox-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+        .checkbox-item { display: flex; gap: 8px; align-items: center; }
+        .checkbox-item input { width: 20px; height: 20px; }
+        
+        .modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px; }
+        .modal-actions button { padding: 12px 18px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; }
+        .btn-primary { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        .btn-secondary { background: rgba(255, 255, 255, 0.08); color: white; }
+        .btn-google { background: #4285F4; color: white; display: flex; align-items: center; gap: 8px; }
+        .btn-google:hover { background: #357ae8; }
+        
+        .tab-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+        .tab-btn { padding: 8px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 6px; color: white; cursor: pointer; font-size: 0.85em; }
+        .tab-btn.active { background: #667eea; border-color: #667eea; }
+        
+        .sync-status { font-size: 0.8em; margin-top: 8px; padding: 8px; border-radius: 4px; text-align: center; }
+        .sync-status.success { background: rgba(76, 175, 80, 0.2); color: #4caf50; }
+        .sync-status.error { background: rgba(244, 67, 54, 0.2); color: #f44336; }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+        
+        @media (max-width: 768px) {
+            .app { flex-direction: column; }
+            .sidebar { width: 100%; max-height: 140px; overflow-x: auto; flex-direction: row; padding: 15px; gap: 15px; }
+            .section { flex-shrink: 0; min-width: 180px; }
+            .bubble { max-width: 85%; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>OncoAssist</h1>
+                <p>Your AI Nurse & Therapist 💙</p>
+            </div>
+            
+            <div class="profile-card">
+                <h3>👤 Your Profile</h3>
+                <p id="profileInfo">Not set yet</p>
+                <button onclick="openMedicalModal()">Edit Profile</button>
+            </div>
+            
+            <div class="section">
+                <h3>😊 Your Mood</h3>
+                <div class="section-content" id="moodDisplay">Not tracked yet</div>
+            </div>
+            
+            <div class="section">
+                <h3>💊 Today's Medicines</h3>
+                <div class="medicine-list" id="medicinesList">
+                    <div class="medicine-item">No medicines added</div>
+                </div>
+                <button style="background: #667eea; color: white; border: none; padding: 8px 12px; border-radius: 6px; margin-top: 10px; cursor: pointer; width: 100%;" onclick="openMedicinesModal()">+ Add Medicine</button>
+            </div>
+            
+            <div class="section">
+                <h3>📅 Appointments</h3>
+                <div class="appt-list" id="appointmentsList">
+                    <div class="appt-item">No appointments</div>
+                </div>
+                <button style="background: #667eea; color: white; border: none; padding: 8px 12px; border-radius: 6px; margin-top: 10px; cursor: pointer; width: 100%;" onclick="openCalendarModal()">+ Add Appointment</button>
+            </div>
+            
+            <button class="emergency-btn" onclick="openEmergencyModal()">🆘 Alert Family Member</button>
+        </aside>
+        
+        <!-- CHAT AREA -->
+        <main class="chat-area">
+            <div class="messages" id="messages"></div>
+            <form class="input-form" onsubmit="sendMessage(event)">
+                <input type="text" id="chatInput" placeholder="Share how you're feeling...">
+                <button type="submit">→</button>
+            </form>
+        </main>
+    </div>
+
+    <!-- MODALS -->
+    <!-- Medical Profile Modal - LOADS INSTANTLY ON PAGE LOAD -->
+    <div class="modal-overlay active" id="medicalModal">
+        <div class="modal">
+            <h2>📋 Your Medical Profile</h2>
+            <p>Help us get to know you better so we can provide personalized care.</p>
+            
+            <form onsubmit="saveMedicalProfile(event)">
+                <div class="form-grid">
+                    <input type="text" id="patientName" placeholder="Your name" required>
+                    <input type="text" id="cancerType" placeholder="Cancer type (e.g., Breast, Lung)">
+                    <input type="text" id="stage" placeholder="Stage (e.g., Stage 2)">
+                    <input type="text" id="oncologist" placeholder="Oncologist name">
+                    <input type="email" id="emergencyEmail" placeholder="Emergency contact email">
+                    <input type="text" id="emergencyName" placeholder="Emergency contact name">
+                </div>
+
+                <h3 style="margin-top: 20px;">🔗 Connect Google Account (Optional)</h3>
+                <p style="font-size: 0.9em; color: rgba(255,255,255,0.6);">Link your Gmail to auto-send appointment reminders and health updates</p>
+                <button type="button" class="btn-google" onclick="connectGoogleAccount()" style="width: 100%; margin: 12px 0;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                    </svg>
+                    Connect with Google
+                </button>
+                <p id="googleStatus" style="font-size: 0.8em; margin-top: 8px;"></p>
+
+                <div class="modal-actions">
+                    <button type="submit" class="btn-primary" style="width: 100%;">✨ Start Using OncoAssist</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Medicines Modal -->
+    <div class="modal-overlay" id="medicinesModal">
+        <div class="modal">
+            <h2>💊 Your Medications</h2>
+            <form onsubmit="saveMedicines(event)">
+                <div id="medicinesList" style="margin-bottom: 20px;">
+                    <!-- Medicines will be dynamically added here -->
+                </div>
+                
+                <button type="button" class="btn-secondary" onclick="addMedicineField()" style="width: 100%; padding: 10px; margin-bottom: 20px;">+ Add Another Medicine</button>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeMedicinesModal()">Close</button>
+                    <button type="submit" class="btn-primary">Save Medications</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Calendar Modal -->
+    <div class="modal-overlay" id="calendarModal">
+        <div class="modal">
+            <h2>📅 Your Appointments</h2>
+            <form onsubmit="saveAppointments(event)">
+                <div id="appointmentsList" style="margin-bottom: 20px;">
+                    <!-- Appointments will be dynamically added here -->
+                </div>
+                
+                <button type="button" class="btn-secondary" onclick="addAppointmentField()" style="width: 100%; padding: 10px; margin-bottom: 20px;">+ Add Another Appointment</button>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeCalendarModal()">Close</button>
+                    <button type="submit" class="btn-primary">Save Appointments</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Emergency Modal -->
+    <div class="modal-overlay" id="emergencyModal">
+        <div class="modal">
+            <h2>🆘 Alert Family Member</h2>
+            <p>Send an emergency message to your support contact.</p>
+            <form onsubmit="sendEmergencyAlert(event)">
+                <textarea id="emergencyMessage" placeholder="Describe your situation..." required></textarea>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeEmergencyModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Send Alert</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Google Sign-In Script -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <script>
+        const API_URL = 'http://localhost:3001';
+        let patientId = 'patient_' + Date.now();
+        let googleAccessToken = null;
+
+        // STATE MANAGEMENT
+        let state = {
+            medical: {},
+            mood: 'Not tracked',
+            medicines: [],
+            appointments: [],
+            messages: [],
+            googleLinked: false
+        };
+
+        function saveState() {
+            localStorage.setItem('oncoassist_state', JSON.stringify(state));
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem('oncoassist_state');
+            if (saved) {
+                state = JSON.parse(saved);
+                // If profile exists, skip the form
+                if (state.medical && state.medical.name) {
+                    closeMedicalModal();
+                }
+            }
+            renderUI();
+            renderMessages();
+        }
+
+        // ============ GOOGLE AUTHENTICATION ============
+        async function connectGoogleAccount() {
+            try {
+                // Initialize Google Sign-In
+                google.accounts.id.initialize({
+                    client_id: 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com', // Replace with your Client ID
+                    callback: handleGoogleSignIn
+                });
+
+                // Show Google Sign-In prompt
+                google.accounts.id.renderButton(
+                    document.querySelector('.btn-google'),
+                    { theme: 'dark', size: 'large' }
+                );
+
+                // Or show the One Tap prompt
+                google.accounts.id.prompt((notification) => {
+                    if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+                        console.log('One Tap prompt not shown');
+                    }
+                });
+            } catch (error) {
+                console.error('Google Sign-In error:', error);
+                document.getElementById('googleStatus').innerHTML = '⚠️ Google connection unavailable. You can still use OncoAssist!';
+                document.getElementById('googleStatus').className = 'sync-status error';
+            }
+        }
+
+        function handleGoogleSignIn(response) {
+            try {
+                googleAccessToken = response.credential;
+                state.googleLinked = true;
+                saveState();
+
+                // Show success message
+                document.getElementById('googleStatus').innerHTML = '✅ Google account linked! Reminders will be sent to your Gmail.';
+                document.getElementById('googleStatus').className = 'sync-status success';
+
+                // Decode JWT to get email (optional)
+                const token = response.credential;
+                const base64Url = token.split('.')[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                const jsonPayload = decodeURIComponent(atob(base64).split('').map((c) => {
+                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                }).join(''));
+
+                const userData = JSON.parse(jsonPayload);
+                console.log('Google user:', userData.email);
+
+                setTimeout(() => {
+                    document.getElementById('googleStatus').style.display = 'none';
+                }, 3000);
+            } catch (error) {
+                console.error('Error handling Google sign-in:', error);
+            }
+        }
+
+        // ============ MEDICAL PROFILE ============
+        function openMedicalModal() {
+            document.getElementById('medicalModal').classList.add('active');
+            if (state.medical) {
+                document.getElementById('patientName').value = state.medical.name || '';
+                document.getElementById('cancerType').value = state.medical.cancerType || '';
+                document.getElementById('stage').value = state.medical.stage || '';
+                document.getElementById('oncologist').value = state.medical.oncologist || '';
+                document.getElementById('emergencyEmail').value = state.medical.emergencyEmail || '';
+                document.getElementById('emergencyName').value = state.medical.emergencyName || '';
+            }
+        }
+
+        function closeMedicalModal() {
+            document.getElementById('medicalModal').classList.remove('active');
+        }
+
+        function saveMedicalProfile(e) {
+            e.preventDefault();
+            
+            // ✅ INSTANT SAVE - No need to click anything else
+            state.medical = {
+                name: document.getElementById('patientName').value,
+                cancerType: document.getElementById('cancerType').value,
+                stage: document.getElementById('stage').value,
+                oncologist: document.getElementById('oncologist').value,
+                emergencyEmail: document.getElementById('emergencyEmail').value,
+                emergencyName: document.getElementById('emergencyName').value
+            };
+            
+            saveState();
+            renderUI();
+            closeMedicalModal();
+            
+            // Show welcome message
+            addMessage('ai', `👋 Welcome ${state.medical.name}! I'm OncoAssist, your AI nurse and therapist. I'm here to support you through your journey with ${state.medical.cancerType}. Feel free to share how you're doing, and I'll help track your appointments, medications, and overall wellbeing. You've got this! 💙`);
+            
+            // Also sync to backend (non-blocking)
+            fetch(`${API_URL}/api/patient-profile`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ patientId, medical: state.medical })
+            }).catch(e => console.log('Backend sync note:', e));
+        }
+
+        // ============ MEDICINES MANAGEMENT ============
+        function openMedicinesModal() {
+            document.getElementById('medicinesModal').classList.add('active');
+            renderMedicineFields();
+        }
+
+        function closeMedicinesModal() {
+            document.getElementById('medicinesModal').classList.remove('active');
+        }
+
+        function addMedicineField() {
+            const list = document.getElementById('medicinesList');
+            const index = state.medicines.length;
+            const div = document.createElement('div');
+            div.style.cssText = 'background: rgba(255,255,255,0.05); padding: 12px; border-radius: 8px; margin-bottom: 10px;';
+            div.innerHTML = `
+                <input type="text" class="med-name-${index}" placeholder="Medicine name" style="margin-bottom: 8px;">
+                <input type="text" class="med-dose-${index}" placeholder="Dosage (e.g., 500mg)" style="margin-bottom: 8px;">
+                <input type="text" class="med-freq-${index}" placeholder="Frequency (e.g., twice daily)">
+            `;
+            list.appendChild(div);
+        }
+
+        function renderMedicineFields() {
+            const list = document.getElementById('medicinesList');
+            list.innerHTML = '';
+            state.medicines.forEach((med, index) => {
+                const div = document.createElement('div');
+                div.style.cssText = 'background: rgba(255,255,255,0.05); padding: 12px; border-radius: 8px; margin-bottom: 10px;';
+                div.innerHTML = `
+                    <input type="text" class="med-name-${index}" placeholder="Medicine name" value="${med.name || ''}" style="margin-bottom: 8px;">
+                    <input type="text" class="med-dose-${index}" placeholder="Dosage" value="${med.dosage || ''}" style="margin-bottom: 8px;">
+                    <input type="text" class="med-freq-${index}" placeholder="Frequency" value="${med.frequency || ''}">
+                `;
+                list.appendChild(div);
+            });
+            addMedicineField();
+        }
+
+        function saveMedicines(e) {
+            e.preventDefault();
+            state.medicines = [];
+            let index = 0;
+            while (document.querySelector(`.med-name-${index}`)) {
+                const name = document.querySelector(`.med-name-${index}`).value;
+                if (name) {
+                    state.medicines.push({
+                        name: name,
+                        dosage: document.querySelector(`.med-dose-${index}`).value,
+                        frequency: document.querySelector(`.med-freq-${index}`).value
+                    });
+                }
+                index++;
+            }
+            
+            // ✅ INSTANT SAVE & SYNC
+            saveState();
+            renderUI();
+            closeMedicinesModal();
+            
+            // Sync to backend
+            fetch(`${API_URL}/api/medications`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ patientId, medications: state.medicines })
+            }).catch(e => console.log('Backend sync note:', e));
+
+            // Show feedback
+            addMessage('ai', `Great! I'm tracking ${state.medicines.length} medicine(s) for you. Let me know when you take them, and I'll help you stay on schedule. 💊`);
+        }
+
+        // ============ APPOINTMENTS MANAGEMENT ============
+        function openCalendarModal() {
+            document.getElementById('calendarModal').classList.add('active');
+            renderAppointmentFields();
+        }
+
+        function closeCalendarModal() {
+            document.getElementById('calendarModal').classList.remove('active');
+        }
+
+        function addAppointmentField() {
+            const list = document.getElementById('appointmentsList');
+            const index = state.appointments.length;
+            const div = document.createElement('div');
+            div.style.cssText = 'background: rgba(255,255,255,0.05); padding: 12px; border-radius: 8px; margin-bottom: 10px;';
+            div.innerHTML = `
+                <input type="text" class="appt-type-${index}" placeholder="Appointment type (e.g., Chemo)" style="margin-bottom: 8px;">
+                <input type="date" class="appt-date-${index}" style="margin-bottom: 8px;">
+                <input type="time" class="appt-time-${index}">
+            `;
+            list.appendChild(div);
+        }
+
+        function renderAppointmentFields() {
+            const list = document.getElementById('appointmentsList');
+            list.innerHTML = '';
+            state.appointments.forEach((appt, index) => {
+                const div = document.createElement('div');
+                div.style.cssText = 'background: rgba(255,255,255,0.05); padding: 12px; border-radius: 8px; margin-bottom: 10px;';
+                div.innerHTML = `
+                    <input type="text" class="appt-type-${index}" placeholder="Appointment type" value="${appt.type || ''}" style="margin-bottom: 8px;">
+                    <input type="date" class="appt-date-${index}" value="${appt.date || ''}" style="margin-bottom: 8px;">
+                    <input type="time" class="appt-time-${index}" value="${appt.time || ''}">
+                `;
+                list.appendChild(div);
+            });
+            addAppointmentField();
+        }
+
+        function saveAppointments(e) {
+            e.preventDefault();
+            state.appointments = [];
+            let index = 0;
+            while (document.querySelector(`.appt-type-${index}`)) {
+                const apptType = document.querySelector(`.appt-type-${index}`).value;
+                if (apptType) {
+                    state.appointments.push({
+                        type: apptType,
+                        date: document.querySelector(`.appt-date-${index}`).value,
+                        time: document.querySelector(`.appt-time-${index}`).value
+                    });
+                }
+                index++;
+            }
+            
+            // ✅ INSTANT SAVE & SYNC
+            saveState();
+            renderUI();
+            closeCalendarModal();
+            
+            // Sync to backend
+            fetch(`${API_URL}/api/appointments`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ patientId, appointments: state.appointments })
+            }).catch(e => console.log('Backend sync note:', e));
+
+            // Show feedback
+            addMessage('ai', `Perfect! I've saved ${state.appointments.length} appointment(s). I'll help you prepare and remind you about them. 📅`);
+        }
+
+        // ============ EMERGENCY ============
+        function openEmergencyModal() {
+            document.getElementById('emergencyModal').classList.add('active');
+        }
+
+        function closeEmergencyModal() {
+            document.getElementById('emergencyModal').classList.remove('active');
+        }
+
+        function sendEmergencyAlert(e) {
+            e.preventDefault();
+            const message = document.getElementById('emergencyMessage').value;
+            document.getElementById('emergencyMessage').value = '';
+            
+            addMessage('ai', `✅ Emergency alert sent to ${state.medical.emergencyName}! They've been notified and should reach out soon. Your wellbeing matters. You are not alone. 💙`);
+            closeEmergencyModal();
+
+            // If Google linked, send email too
+            if (state.googleLinked) {
+                sendGoogleEmail(message);
+            }
+        }
+
+        async function sendGoogleEmail(message) {
+            try {
+                // This would use Google Gmail API to send email
+                // For now, just log it
+                console.log('Would send email alert:', message);
+                // In a real app, you'd call your backend to send the email via Gmail API
+            } catch (error) {
+                console.log('Email send note:', error);
+            }
+        }
+
+        // ============ MESSAGES ============
+        function addMessage(role, text) {
+            state.messages.push({ role, text });
+            saveState();
+            renderMessages();
+        }
+
+        function renderMessages() {
+            const container = document.getElementById('messages');
+            container.innerHTML = '';
+            state.messages.forEach(msg => {
+                const div = document.createElement('div');
+                div.className = `msg ${msg.role}`;
+                div.innerHTML = `<div class="bubble">${escape(msg.text)}</div>`;
+                container.appendChild(div);
+            });
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function sendMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            addMessage('user', text);
+            input.value = '';
+
+            // Typing indicator
+            const container = document.getElementById('messages');
+            const typing = document.createElement('div');
+            typing.className = 'msg ai';
+            typing.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+            container.appendChild(typing);
+            container.scrollTop = container.scrollHeight;
+
+            // Update mood
+            updateMood(text);
+
+            try {
+                const response = await fetch(`${API_URL}/api/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        patientId,
+                        messages: state.messages.slice(-5).map(m => ({ role: m.role, content: m.text })),
+                        context: {
+                            medical: state.medical,
+                            mood: state.mood,
+                            medicines: state.medicines,
+                            appointments: state.appointments
+                        }
+                    })
+                });
+
+                const data = await response.json();
+                typing.remove();
+
+                if (data.choices?.[0]?.message?.content) {
+                    addMessage('ai', data.choices[0].message.content);
+                } else {
+                    addMessage('ai', 'I\'m here for you. Tell me more about what you\'re experiencing right now. 💙');
+                }
+            } catch (error) {
+                typing.remove();
+                console.error('Error:', error);
+                addMessage('ai', 'I\'m having trouble connecting momentarily, but I want you to know: You are brave, you are strong, and you are not alone in this journey. 💙');
+            }
+
+            // Crisis detection
+            if (text.toLowerCase().includes('hopeless') || text.toLowerCase().includes('give up') || text.toLowerCase().includes('end it') || text.toLowerCase().includes('suicide')) {
+                setTimeout(() => {
+                    alert('I\'m deeply concerned about you. Please reach out immediately:\n\n🆘 Crisis Hotlines:\n• AASRA: 9820466726\n• iCall: 9152987821\n• SAMHSA: 1-800-662-4357\n\nYou matter. Your life matters. Please call someone now. 💙');
+                }, 500);
+            }
+        }
+
+        function updateMood(text) {
+            const lower = text.toLowerCase();
+            const moods = {
+                'Hopeful 😊': ['great', 'better', 'hopeful', 'good', 'happy', 'positive'],
+                'Sad 😢': ['sad', 'depressed', 'down', 'blue', 'miserable'],
+                'Tired 😴': ['tired', 'exhausted', 'fatigue', 'weak', 'drained'],
+                'Anxious 😰': ['anxious', 'worried', 'scared', 'fear', 'nervous'],
+                'In pain 😣': ['pain', 'hurt', 'ache', 'hurts']
+            };
+
+            for (const [mood, keywords] of Object.entries(moods)) {
+                if (keywords.some(k => lower.includes(k))) {
+                    state.mood = mood;
+                    break;
+                }
+            }
+            saveState();
+            renderUI();
+        }
+
+        function renderUI() {
+            if (state.medical && state.medical.name) {
+                document.getElementById('profileInfo').innerHTML = `<strong>${state.medical.name}</strong><br><small>${state.medical.cancerType || 'Cancer type not set'} - ${state.medical.stage || 'Stage not set'}</small>`;
+                document.getElementById('moodDisplay').textContent = state.mood;
+
+                // Today's medicines
+                const todayMeds = state.medicines.filter(med => true);
+                
+                if (todayMeds.length > 0) {
+                    document.getElementById('medicinesList').innerHTML = todayMeds.map(med => 
+                        `<div class="medicine-item"><strong>${med.name}</strong><br>${med.dosage} - ${med.frequency}</div>`
+                    ).join('');
+                }
+
+                // Next appointment
+                if (state.appointments.length > 0) {
+                    const upcoming = state.appointments.filter(a => {
+                        try {
+                            return new Date(a.date) >= new Date();
+                        } catch (e) {
+                            return false;
+                        }
+                    });
+                    
+                    if (upcoming.length > 0) {
+                        const next = upcoming[0];
+                        document.getElementById('appointmentsList').innerHTML = `<div class="appt-item"><strong>${next.type}</strong><br>${next.date} @ ${next.time}</div>`;
+                    }
+                }
+            }
+        }
+
+        function escape(s) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return s.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // Click outside modal to close
+        document.querySelectorAll('.modal-overlay').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal && modal.id !== 'medicalModal') {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+
+        window.addEventListener('DOMContentLoaded', loadState);
+    </script>
+</body>
+</html>

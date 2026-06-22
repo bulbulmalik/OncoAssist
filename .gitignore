@@ -1,0 +1,14 @@
+node_modules/
+.env
+.DS_Store
+.cache
+.vscode/
+npm-debug.log*
+*.log
+coverage/
+dist/
+.idea/
+/.pnp
+*.tgz
+Thumbs.db
+/.nyc_output

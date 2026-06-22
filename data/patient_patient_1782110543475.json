@@ -1,0 +1,36 @@
+{
+  "medical": {
+    "name": "afig",
+    "cancerType": "lung",
+    "stage": "initial",
+    "diagnosis_date": null,
+    "oncologist": "Dr Nitara",
+    "emergency_contact": "",
+    "emergencyEmail": "bulbulmalik1703@gmail.com",
+    "emergencyName": "70737938622"
+  },
+  "treatments": {
+    "current": [],
+    "history": [],
+    "schedule": {}
+  },
+  "medications": [],
+  "medication_adherence": {},
+  "diet_plan": {
+    "week": {},
+    "restrictions": [],
+    "preferences": []
+  },
+  "diet_adherence": [],
+  "health_metrics": {
+    "symptoms": [],
+    "side_effects": [],
+    "mood_log": [],
+    "weight_log": []
+  },
+  "appointments": [],
+  "family_contacts": [],
+  "chat_history": [],
+  "last_checkin": null,
+  "follow_ups_pending": []
+}
